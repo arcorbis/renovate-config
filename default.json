@@ -1,0 +1,29 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "ignorePaths": ["**/node_modules/**"],
+  "automerge": false,
+  "minimumReleaseAge": "3 days",
+  "dependencyDashboard": { "enabled": true },
+  "semanticCommits": "enabled",
+  "postUpdateOptions": ["gomodTidy"],
+  "vulnerabilityAlerts": { "minimumReleaseAge": null },
+  "packageRules": [
+    { "matchPackageNames": ["*"], "semanticCommitType": "chore", "semanticCommitScope": "deps" },
+    { "matchManagers": ["github-actions", "custom.regex"], "semanticCommitType": "ci", "groupName": "actions" },
+    { "matchManagers": ["gomod"], "semanticCommitType": "build", "groupName": "go modules" },
+    { "matchManagers": ["dockerfile", "docker-compose"], "semanticCommitType": "build", "groupName": "images" },
+    { "matchManagers": ["pep621"], "groupName": "python dependencies" },
+    { "matchManagers": ["npm"], "groupName": "npm dependencies" },
+    { "matchDatasources": ["docker"], "matchPackageNames": ["ghcr.io/**"], "minimumReleaseAgeBehaviour": "timestamp-optional" },
+    { "matchPackageNames": ["arcorbis/actions"], "groupName": "shared actions", "minimumReleaseAge": null }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": ["uvx (?<depName>zizmor)==(?<currentValue>[0-9.]+)"],
+      "datasourceTemplate": "pypi"
+    }
+  ]
+}
