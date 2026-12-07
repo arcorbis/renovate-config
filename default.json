@@ -4,7 +4,7 @@
   "ignorePaths": ["**/node_modules/**"],
   "automerge": false,
   "minimumReleaseAge": "3 days",
-  "dependencyDashboard": { "enabled": true },
+  "dependencyDashboard": { "enabled": false },
   "semanticCommits": "enabled",
   "postUpdateOptions": ["gomodTidy"],
   "vulnerabilityAlerts": { "minimumReleaseAge": null },
