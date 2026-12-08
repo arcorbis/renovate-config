@@ -16,7 +16,8 @@
     { "matchManagers": ["pep621"], "groupName": "python dependencies" },
     { "matchManagers": ["npm"], "groupName": "npm dependencies" },
     { "matchDatasources": ["docker"], "matchPackageNames": ["ghcr.io/**"], "minimumReleaseAgeBehaviour": "timestamp-optional" },
-    { "matchPackageNames": ["arcorbis/actions"], "groupName": "shared actions", "minimumReleaseAge": null }
+    { "matchPackageNames": ["arcorbis/actions"], "groupName": "shared actions", "minimumReleaseAge": null },
+    { "description": "Hold every HashiCorp release until HashiCorp confirms the rotation of its release keys, leaked on 2026-12-05 (arcorbis/cloudflare-infra#14).", "matchPackageNames": ["hashicorp/**"], "enabled": false }
   ],
   "customManagers": [
     {
