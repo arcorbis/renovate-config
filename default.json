@@ -3,6 +3,8 @@
   "extends": ["config:recommended"],
   "ignorePaths": ["**/node_modules/**"],
   "automerge": false,
+  "platformAutomerge": false,
+  "ignoreTests": false,
   "minimumReleaseAge": "3 days",
   "dependencyDashboard": { "enabled": false },
   "semanticCommits": "enabled",
@@ -16,7 +18,8 @@
     { "matchManagers": ["pep621"], "groupName": "python dependencies" },
     { "matchManagers": ["npm"], "groupName": "npm dependencies" },
     { "matchDatasources": ["docker"], "matchPackageNames": ["ghcr.io/**"], "minimumReleaseAgeBehaviour": "timestamp-optional" },
-    { "matchPackageNames": ["arcorbis/actions"], "groupName": "shared actions", "minimumReleaseAge": null }
+    { "matchPackageNames": ["arcorbis/actions"], "groupName": "shared actions", "minimumReleaseAge": null },
+    { "description": "Merge minor, patch, digest and lock file updates once their checks pass; a major update waits for a person.", "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "lockFileMaintenance"], "automerge": true }
   ],
   "customManagers": [
     {
