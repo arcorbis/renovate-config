@@ -19,10 +19,23 @@
     { "matchManagers": ["npm"], "groupName": "npm dependencies" },
     { "matchDatasources": ["docker"], "matchPackageNames": ["ghcr.io/**"], "minimumReleaseAgeBehaviour": "timestamp-optional" },
     { "matchPackageNames": ["arcorbis/actions"], "groupName": "shared actions", "minimumReleaseAge": null },
+    { "matchPackageNames": ["arcorbis/claude-plugins"], "groupName": "claude plugins", "semanticCommitType": "build", "minimumReleaseAge": null },
     { "description": "Hold every HashiCorp release until HashiCorp confirms the rotation of its release keys, leaked on 2026-12-05 (arcorbis/cloudflare-infra#14).", "matchPackageNames": ["hashicorp/**"], "enabled": false },
     { "description": "Merge minor, patch, digest and lock file updates once their checks pass; a major update waits for a person.", "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "lockFileMaintenance"], "automerge": true }
   ],
   "customManagers": [
+    {
+      "description": "Keep the shared Claude plugins marketplace and the links to its skills on the latest release.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)\\.claude/settings\\.json$/", "/(^|/)CLAUDE\\.md$/", "/(^|/)AGENTS\\.md$/", "/^docs/.+\\.md$/"],
+      "matchStrings": [
+        "\"repo\":\\s*\"arcorbis/claude-plugins\",\\s*\"ref\":\\s*\"(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\"",
+        "github\\.com/arcorbis/claude-plugins/tree/(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)/"
+      ],
+      "matchStringsStrategy": "any",
+      "depNameTemplate": "arcorbis/claude-plugins",
+      "datasourceTemplate": "github-tags"
+    },
     {
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
