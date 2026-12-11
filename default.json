@@ -34,7 +34,8 @@
       ],
       "matchStringsStrategy": "any",
       "depNameTemplate": "arcorbis/claude-plugins",
-      "datasourceTemplate": "github-tags"
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^(?<version>v\\d+\\.\\d+\\.\\d+)$"
     },
     {
       "customType": "regex",
