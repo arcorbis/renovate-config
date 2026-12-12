@@ -18,7 +18,7 @@
     { "matchManagers": ["pep621"], "groupName": "python dependencies" },
     { "matchManagers": ["npm"], "groupName": "npm dependencies" },
     { "matchDatasources": ["docker"], "matchPackageNames": ["ghcr.io/**"], "minimumReleaseAgeBehaviour": "timestamp-optional" },
-    { "matchPackageNames": ["arcorbis/actions"], "groupName": "shared actions", "minimumReleaseAge": null },
+    { "description": "Update each shared action from its own tags, <action>-vX.Y.Z.", "matchPackageNames": ["arcorbis/actions"], "groupName": "shared actions", "versioning": "regex:^(?<compatibility>[a-z][a-z-]*)-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$", "minimumReleaseAge": null },
     { "matchPackageNames": ["arcorbis/claude-plugins"], "groupName": "claude plugins", "semanticCommitType": "build", "minimumReleaseAge": null },
     { "description": "Hold every HashiCorp release until HashiCorp confirms the rotation of its release keys, leaked on 2026-12-05 (arcorbis/cloudflare-infra#14).", "matchPackageNames": ["hashicorp/**"], "enabled": false },
     { "description": "Merge minor, patch, digest and lock file updates once their checks pass; a major update waits for a person.", "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "lockFileMaintenance"], "automerge": true }
