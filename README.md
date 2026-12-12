@@ -17,3 +17,42 @@ Shared Renovate preset of the organization. A repository extends it in `renovate
 A repository whose checks are skipped (for example a job behind a disabled flag) shows them as passing on GitHub, so such a repository sets `"automerge": false` in its own `renovate.json` until its checks run.
 
 The Renovate app needs access to this repository.
+
+## How an update flows
+
+```mermaid
+flowchart LR
+  repository["Repository<br/>renovate.json"] -- "extends" --> preset["default.json<br/>this preset"]
+  preset -- "release age, groups,<br/>commit type" --> renovate(("Renovate app"))
+  renovate -- "opens" --> pullRequest["Update pull request"]
+  pullRequest --> kind{"Update type"}
+  kind -- "minor, patch, digest,<br/>lock file" --> checks["Checks pass"] --> merge["Automatic merge"]
+  kind -- "major" --> person["Waits for a person"]
+  preset -. "HashiCorp held" .-> held["No pull request"]
+
+  classDef sharedNode fill:#ECE8FD,stroke:#4B2BD6,color:#14233D
+  classDef platformNode fill:#E3E8F1,stroke:#14233D,color:#14233D
+  classDef positiveNode fill:#E2F2E6,stroke:#2E7D4F,color:#14233D
+  classDef waitNode fill:#FFE9DB,stroke:#FF6B1A,color:#14233D
+  class repository,preset sharedNode
+  class renovate,pullRequest,kind platformNode
+  class checks,merge positiveNode
+  class person,held waitNode
+```
+
+| Source | Datasource | Rule |
+|---|---|---|
+| `arcorbis/actions` in workflows | GitHub tags | no release age, group `shared actions` |
+| `arcorbis/claude-plugins` in `.claude/settings.json`, `CLAUDE.md`, `AGENTS.md`, `docs/*.md` | GitHub tags `vX.Y.Z` | no release age, commit type `build` |
+| `uvx zizmor==X.Y.Z` in workflows | PyPI | group `actions` |
+| Every other dependency | its manager | 3 days of release age, one group per ecosystem |
+
+## Repository layout
+
+| Path | Holds |
+|---|---|
+| `default.json` | The preset |
+| `.github/workflows/ci.yml` | actionlint, zizmor and `renovate-config-validator --strict` |
+| `.github/workflows/add-to-project.yml` | Adds a new issue to the Shared tooling project |
+| `.github/workflows/move-to-review.yml` | Moves the issues a pull request closes to In review |
+| `docs/workflow.md` | Overrides of the shared workflow |
