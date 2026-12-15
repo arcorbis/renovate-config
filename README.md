@@ -44,7 +44,7 @@ flowchart LR
 |---|---|---|
 | `arcorbis/actions` in workflows | GitHub tags | no release age, group `shared actions` |
 | `arcorbis/claude-plugins` in `.claude/settings.json`, `CLAUDE.md`, `AGENTS.md`, `docs/*.md` | GitHub tags `vX.Y.Z` | no release age, commit type `build` |
-| `uvx zizmor==X.Y.Z` in workflows | PyPI | group `actions` |
+| `uvx <tool>==X.Y.Z` in workflows and `action.yml` files | PyPI | group `actions` |
 | Every other dependency | its manager | 3 days of release age, one group per ecosystem |
 
 ## Repository layout
