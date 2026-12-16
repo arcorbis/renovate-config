@@ -13,6 +13,7 @@
   "packageRules": [
     { "matchPackageNames": ["*"], "semanticCommitType": "chore", "semanticCommitScope": "deps" },
     { "matchManagers": ["github-actions", "custom.regex"], "semanticCommitType": "ci", "groupName": "actions" },
+    { "description": "Group the tool versions of a Containerfile or a Dockerfile with the images.", "matchManagers": ["custom.regex"], "matchFileNames": ["Containerfile", "Dockerfile", "**/Containerfile", "**/Dockerfile"], "semanticCommitType": "build", "groupName": "images" },
     { "matchManagers": ["gomod"], "semanticCommitType": "build", "groupName": "go modules" },
     { "matchManagers": ["dockerfile", "docker-compose"], "semanticCommitType": "build", "groupName": "images" },
     { "matchManagers": ["pep621"], "groupName": "python dependencies" },
@@ -43,6 +44,14 @@
       "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/", "/(^|/)action\\.ya?ml$/"],
       "matchStrings": ["uvx (?<depName>[a-z0-9][a-z0-9._-]*)==(?<currentValue>[0-9][0-9.]*)"],
       "datasourceTemplate": "pypi"
+    },
+    {
+      "description": "Keep each tool version that a renovate comment annotates in a Containerfile or a Dockerfile on its latest release.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)(Container|Docker)file$/"],
+      "matchStrings": ["#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+)\\s+depName=(?<depName>\\S+)(\\s+versioning=(?<versioning>\\S+))?\\s*\\n(ENV|ARG)\\s+[A-Za-z_][A-Za-z0-9_]*=(?<currentValue>\\S+)"],
+      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}",
+      "extractVersionTemplate": "^v?(?<version>.+)$"
     }
   ]
 }
