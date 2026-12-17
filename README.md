@@ -45,7 +45,8 @@ flowchart LR
 | `arcorbis/actions` in workflows | GitHub tags | no release age, group `shared actions` |
 | `arcorbis/claude-plugins` in `.claude/settings.json`, `CLAUDE.md`, `AGENTS.md`, `docs/*.md` | GitHub tags `vX.Y.Z` | no release age, commit type `build` |
 | `uvx <tool>==X.Y.Z` in workflows and `action.yml` files | PyPI | group `actions` |
-| `ENV` or `ARG` under `# renovate: datasource=<d> depName=<name> [versioning=<v>]` in a `Containerfile` or `Dockerfile` | the named datasource | group `images`, commit type `build` |
+| `ENV` or `ARG` under `# renovate: datasource=<d> depName=<name> [versioning=<v>] [extractVersion=<re>]` in a `Containerfile` or `Dockerfile` | the named datasource | group `images`, commit type `build` |
+| `NAME: value` key under `# renovate: datasource=<d> depName=<name> [versioning=<v>] [extractVersion=<re>]` in workflows and `action.yml` files | the named datasource | group `actions`, commit type `ci` |
 | Every other dependency | its manager | 3 days of release age, one group per ecosystem |
 
 ## Repository layout
