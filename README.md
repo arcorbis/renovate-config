@@ -12,7 +12,7 @@ Shared Renovate preset of the organization. A repository extends it in `renovate
 | Merge | automatic for minor, patch, digest and lock file updates once every check passes; a major update waits for a person |
 | Groups | one per ecosystem |
 | Claude plugins | `.claude/settings.json`, `CLAUDE.md`, `AGENTS.md` and `docs/*.md` follow the latest marketplace release of `arcorbis/claude-plugins` (`vX.Y.Z` tags; plugin tags `<plugin>-vX.Y.Z` are ignored), merged without delay |
-| HashiCorp | every `hashicorp/**` update held until HashiCorp confirms the rotation of its release keys, leaked on 2026-12-05 |
+| HashiCorp | a person merges every `hashicorp/**` update, 7 days after its release at the earliest |
 
 A repository whose checks are skipped (for example a job behind a disabled flag) shows them as passing on GitHub, so such a repository sets `"automerge": false` in its own `renovate.json` until its checks run.
 
@@ -28,7 +28,7 @@ flowchart LR
   pullRequest --> kind{"Update type"}
   kind -- "minor, patch, digest,<br/>lock file" --> checks["Checks pass"] --> merge["Automatic merge"]
   kind -- "major" --> person["Waits for a person"]
-  preset -. "HashiCorp held" .-> held["No pull request"]
+  kind -- "HashiCorp" --> person
 
   classDef sharedNode fill:#ECE8FD,stroke:#4B2BD6,color:#14233D
   classDef platformNode fill:#E3E8F1,stroke:#14233D,color:#14233D
@@ -37,7 +37,7 @@ flowchart LR
   class repository,preset sharedNode
   class renovate,pullRequest,kind platformNode
   class checks,merge positiveNode
-  class person,held waitNode
+  class person waitNode
 ```
 
 | Source | Datasource | Rule |
