@@ -1,64 +1,79 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "description": "Shared preset of the arcorbis organization. A repository extends it and adds only what no other repository needs.",
+  "extends": ["config:recommended", ":semanticCommits", ":semanticCommitTypeAll(chore)"],
+  "labels": ["dependencies"],
   "ignorePaths": ["**/node_modules/**"],
-  "automerge": false,
-  "platformAutomerge": false,
-  "ignoreTests": false,
   "minimumReleaseAge": "3 days",
+  "platformAutomerge": false,
   "dependencyDashboard": { "enabled": false },
-  "semanticCommits": "enabled",
   "postUpdateOptions": ["gomodTidy"],
-  "vulnerabilityAlerts": { "minimumReleaseAge": null },
   "packageRules": [
-    { "matchPackageNames": ["*"], "semanticCommitType": "chore", "semanticCommitScope": "deps" },
-    { "matchManagers": ["github-actions", "custom.regex"], "semanticCommitType": "ci", "groupName": "actions" },
-    { "description": "Group the tool versions of a Containerfile or a Dockerfile with the images.", "matchManagers": ["custom.regex"], "matchFileNames": ["Containerfile", "Dockerfile", "**/Containerfile", "**/Dockerfile"], "semanticCommitType": "build", "groupName": "images" },
-    { "matchManagers": ["gomod"], "semanticCommitType": "build", "groupName": "go modules" },
-    { "matchManagers": ["dockerfile", "docker-compose"], "semanticCommitType": "build", "groupName": "images" },
-    { "matchManagers": ["pep621"], "groupName": "python dependencies" },
+    { "matchManagers": ["github-actions"], "groupName": "actions" },
+    { "matchManagers": ["custom.regex"], "groupName": "tools" },
+    { "matchManagers": ["dockerfile", "docker-compose"], "groupName": "images" },
+    { "matchManagers": ["gomod"], "groupName": "go modules" },
     { "matchManagers": ["npm"], "groupName": "npm dependencies" },
-    { "matchDatasources": ["docker"], "matchPackageNames": ["ghcr.io/**"], "minimumReleaseAgeBehaviour": "timestamp-optional" },
-    { "description": "Update each shared action from its own tags, <action>-vX.Y.Z.", "matchPackageNames": ["arcorbis/actions"], "groupName": "shared actions", "versioning": "regex:^(?<compatibility>[a-z][a-z-]*)-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$", "minimumReleaseAge": null },
-    { "matchPackageNames": ["arcorbis/claude-plugins"], "groupName": "claude plugins", "semanticCommitType": "build", "minimumReleaseAge": null },
-    { "description": "Merge minor, patch, digest and lock file updates once their checks pass; a major update waits for a person.", "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "lockFileMaintenance"], "automerge": true },
-    { "description": "A person merges each HashiCorp update since the CI incident of 2026-12-05 (arcorbis/cloudflare-infra#18). This rule stays after the automatic merge, because the last match wins.", "matchPackageNames": ["hashicorp/**"], "automerge": false, "minimumReleaseAge": "7 days" }
+    { "matchManagers": ["pep621"], "groupName": "python dependencies" },
+    {
+      "description": "An image of ghcr.io can have no release date. Without this rule it waits forever for its release age.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/**"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "The tools of the organization are updated together, without delay.",
+      "matchPackageNames": ["arcorbis/actions", "arcorbis/claude-plugins"],
+      "groupName": "arcorbis tools",
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Each shared action has its own tags: <action>-vX.Y.Z.",
+      "matchPackageNames": ["arcorbis/actions"],
+      "versioning": "regex:^(?<compatibility>[a-z][a-z-]*)-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "description": "Minor, patch, digest and lock file updates merge once their checks pass. A major update waits for a person.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "lockFileMaintenance"],
+      "automerge": true
+    },
+    {
+      "description": "A person merges each Terraform update, because a merge can apply it. The last match wins: this rule stays after the automatic merge.",
+      "matchManagers": ["terraform"],
+      "automerge": false
+    },
+    {
+      "description": "A person merges each HashiCorp update, after 7 days, since the CI incident of 2026-12-05 (arcorbis/cloudflare-infra#18).",
+      "matchPackageNames": ["hashicorp/**"],
+      "automerge": false,
+      "minimumReleaseAge": "7 days"
+    }
   ],
   "customManagers": [
     {
-      "description": "Keep the shared Claude plugins marketplace and the links to its skills on the latest release.",
+      "description": "The marketplace arcorbis/claude-plugins: its pin in the Claude settings, and the links to its skills in the documentation.",
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)\\.claude/settings\\.json$/", "/(^|/)CLAUDE\\.md$/", "/(^|/)AGENTS\\.md$/", "/^docs/.+\\.md$/"],
+      "managerFilePatterns": ["/(^|/)\\.claude/settings\\.json$/", "/(^|/)(CLAUDE|AGENTS)\\.md$/", "/^docs/.+\\.md$/"],
       "matchStrings": [
-        "\"repo\":\\s*\"arcorbis/claude-plugins\",\\s*\"ref\":\\s*\"(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\"",
-        "github\\.com/arcorbis/claude-plugins/tree/(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)/"
+        "\"repo\":\\s*\"arcorbis/claude-plugins\",\\s*\"ref\":\\s*\"(?<currentValue>v[0-9.]+)\"",
+        "github\\.com/arcorbis/claude-plugins/tree/(?<currentValue>v[0-9.]+)/"
       ],
-      "matchStringsStrategy": "any",
       "depNameTemplate": "arcorbis/claude-plugins",
       "datasourceTemplate": "github-tags",
       "extractVersionTemplate": "^(?<version>v\\d+\\.\\d+\\.\\d+)$"
     },
     {
-      "description": "Keep every tool run by uvx in a workflow or an action on its latest release.",
+      "description": "A tool started by uvx: uvx <tool>==X.Y.Z, in a workflow, an action or a shell script.",
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/", "/(^|/)action\\.ya?ml$/"],
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/", "/(^|/)action\\.ya?ml$/", "/\\.sh$/"],
       "matchStrings": ["uvx (?<depName>[a-z0-9][a-z0-9._-]*)==(?<currentValue>[0-9][0-9.]*)"],
       "datasourceTemplate": "pypi"
     },
     {
-      "description": "Keep each tool version that a renovate comment annotates in a Containerfile or a Dockerfile on its latest release.",
+      "description": "A version under the comment # renovate: datasource=<d> depName=<name> [versioning=<v>] [extractVersion=<re>], in a workflow, an action or a Containerfile. A leading v of the release is dropped.",
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)(Container|Docker)file$/"],
-      "matchStrings": ["#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+)\\s+depName=(?<depName>\\S+)(\\s+versioning=(?<versioning>\\S+))?(\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n(ENV|ARG)\\s+[A-Za-z_][A-Za-z0-9_]*=(?<currentValue>\\S+)"],
-      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}",
-      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}"
-    },
-    {
-      "description": "Keep each tool version that a renovate comment annotates above a key of a workflow or an action on its latest release.",
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/", "/(^|/)action\\.ya?ml$/"],
-      "matchStrings": ["#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+)\\s+depName=(?<depName>\\S+)(\\s+versioning=(?<versioning>\\S+))?(\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n\\s*[A-Za-z_][A-Za-z0-9_]*:\\s*[\"']?(?<currentValue>[^\\s\"'#]+)"],
-      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/", "/(^|/)action\\.ya?ml$/", "/(^|/)(Container|Docker)file$/"],
+      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s+(?:ENV |ARG )?\\w+(?:=|: )[\"']?(?<currentValue>[^\\s\"']+)"],
       "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}"
     }
   ]

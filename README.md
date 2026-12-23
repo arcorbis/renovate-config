@@ -1,20 +1,25 @@
 # renovate-config
 
-Shared Renovate preset of the organization. A repository extends it in `renovate.json`:
+Shared Renovate preset of the organization. The whole `renovate.json` of a repository is:
 
 ```json
-{ "extends": ["github>arcorbis/renovate-config"] }
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>arcorbis/renovate-config"]
+}
 ```
+
+A repository adds a rule only for something no other repository has, for example an image it pins in its own file format. A rule that two repositories need goes into the preset.
 
 | Rule | Value |
 |---|---|
-| Release age | 3 days; none for `arcorbis/actions` and for security fixes |
+| Release age | 3 days; none for the tools of the organization and for security fixes |
 | Merge | automatic for minor, patch, digest and lock file updates once every check passes; a major update waits for a person |
-| Groups | one per ecosystem |
-| Claude plugins | `.claude/settings.json`, `CLAUDE.md`, `AGENTS.md` and `docs/*.md` follow the latest marketplace release of `arcorbis/claude-plugins` (`vX.Y.Z` tags; plugin tags `<plugin>-vX.Y.Z` are ignored), merged without delay |
+| Groups | `actions`, `tools`, `images`, `go modules`, `npm dependencies`, `python dependencies`, `arcorbis tools` |
+| Commit and label | `chore(deps): …`, label `dependencies` |
+| Terraform | a person merges every update of a provider or a module, because a merge can apply it |
+| Claude plugins | `.claude/settings.json`, `CLAUDE.md`, `AGENTS.md` and `docs/*.md` follow the latest marketplace release of `arcorbis/claude-plugins` (`vX.Y.Z` tags; plugin tags `<plugin>-vX.Y.Z` are ignored) |
 | HashiCorp | a person merges every `hashicorp/**` update, 7 days after its release at the earliest |
-
-A repository whose checks are skipped (for example a job behind a disabled flag) shows them as passing on GitHub, so such a repository sets `"automerge": false` in its own `renovate.json` until its checks run.
 
 The Renovate app needs access to this repository.
 
@@ -28,7 +33,7 @@ flowchart LR
   pullRequest --> kind{"Update type"}
   kind -- "minor, patch, digest,<br/>lock file" --> checks["Checks pass"] --> merge["Automatic merge"]
   kind -- "major" --> person["Waits for a person"]
-  kind -- "HashiCorp" --> person
+  kind -- "Terraform, HashiCorp" --> person
 
   classDef sharedNode fill:#ECE8FD,stroke:#4B2BD6,color:#14233D
   classDef platformNode fill:#E3E8F1,stroke:#14233D,color:#14233D
@@ -40,14 +45,13 @@ flowchart LR
   class person waitNode
 ```
 
-| Source | Datasource | Rule |
+## Versions outside a package file
+
+| Written as | Files | Datasource |
 |---|---|---|
-| `arcorbis/actions` in workflows | GitHub tags | no release age, group `shared actions` |
-| `arcorbis/claude-plugins` in `.claude/settings.json`, `CLAUDE.md`, `AGENTS.md`, `docs/*.md` | GitHub tags `vX.Y.Z` | no release age, commit type `build` |
-| `uvx <tool>==X.Y.Z` in workflows and `action.yml` files | PyPI | group `actions` |
-| `ENV` or `ARG` under `# renovate: datasource=<d> depName=<name> [versioning=<v>] [extractVersion=<re>]` in a `Containerfile` or `Dockerfile` | the named datasource | group `images`, commit type `build` |
-| `NAME: value` key under `# renovate: datasource=<d> depName=<name> [versioning=<v>] [extractVersion=<re>]` in workflows and `action.yml` files | the named datasource | group `actions`, commit type `ci` |
-| Every other dependency | its manager | 3 days of release age, one group per ecosystem |
+| the pin of `arcorbis/claude-plugins`, or a link to one of its skills | `.claude/settings.json`; `CLAUDE.md`, `AGENTS.md`, `docs/*.md` | GitHub tags `vX.Y.Z` |
+| `uvx <tool>==X.Y.Z` | workflows, `action.yml`, `*.sh` | PyPI |
+| a version under `# renovate: datasource=<d> depName=<name> [versioning=<v>] [extractVersion=<re>]` | workflows, `action.yml`, `Containerfile`, `Dockerfile` | the named one |
 
 ## Repository layout
 
