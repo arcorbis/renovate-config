@@ -11,7 +11,7 @@
   "packageRules": [
     { "matchManagers": ["github-actions"], "groupName": "actions" },
     { "matchManagers": ["custom.regex"], "groupName": "tools" },
-    { "matchManagers": ["dockerfile", "docker-compose"], "groupName": "images" },
+    { "matchDatasources": ["docker"], "groupName": "images" },
     { "matchManagers": ["gomod"], "groupName": "go modules" },
     { "matchManagers": ["npm"], "groupName": "npm dependencies" },
     { "matchManagers": ["pep621"], "groupName": "python dependencies" },
@@ -22,8 +22,8 @@
       "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
     {
-      "description": "The tools of the organization are updated together, without delay.",
-      "matchPackageNames": ["arcorbis/actions", "arcorbis/claude-plugins"],
+      "description": "The tools of the organization are updated together, without delay: a person already approved their release.",
+      "matchPackageNames": ["arcorbis/actions", "arcorbis/claude-plugins", "ghcr.io/arcorbis/**"],
       "groupName": "arcorbis tools",
       "minimumReleaseAge": null
     },
@@ -43,8 +43,9 @@
       "automerge": false
     },
     {
-      "description": "A person merges each HashiCorp update, after 7 days, since the CI incident of 2026-12-05 (arcorbis/cloudflare-infra#18).",
+      "description": "A person merges each HashiCorp update, after 7 days, since the CI incident of 2026-12-05 (arcorbis/cloudflare-infra#18). One group: the version of Terraform is written in several files that must agree.",
       "matchPackageNames": ["hashicorp/**"],
+      "groupName": "hashicorp",
       "automerge": false,
       "minimumReleaseAge": "7 days"
     }
@@ -70,10 +71,26 @@
       "datasourceTemplate": "pypi"
     },
     {
-      "description": "A version under the comment # renovate: datasource=<d> depName=<name> [versioning=<v>] [extractVersion=<re>], in a workflow, an action or a Containerfile. A leading v of the release is dropped.",
+      "description": "The version of Terraform that a workflow passes to a shared action.",
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/", "/(^|/)action\\.ya?ml$/", "/(^|/)(Container|Docker)file$/"],
-      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s+(?:ENV |ARG )?\\w+(?:=|: )[\"']?(?<currentValue>[^\\s\"']+)"],
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": ["\\sterraform-version: (?<currentValue>\\d+\\.\\d+\\.\\d+)\\s"],
+      "depNameTemplate": "hashicorp/terraform",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "description": "A container image in the defaults of an Ansible role: <name>_image: <image>:<tag>@sha256:<digest>.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)defaults/main\\.ya?ml$/"],
+      "matchStrings": ["_image: [\"']?(?<depName>[^\\s:@\"']+):(?<currentValue>[^\\s@\"']+)@(?<currentDigest>sha256:[0-9a-f]{64})"],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "A version under the comment # renovate: datasource=<d> depName=<name> [versioning=<v>] [extractVersion=<re>], in a workflow, an action, a shell script or a Containerfile. A leading v of the release is dropped. The next line can hold the SHA-256 of a release file, with the datasource github-release-attachments.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/", "/(^|/)action\\.ya?ml$/", "/\\.sh$/", "/(^|/)(Container|Docker)file$/"],
+      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s+(?:ENV |ARG )?\\w+(?:=|: )[\"']?(?<currentValue>[^\\s\"']+)[\"']?(?:\\s+\\w+(?:=|: )[\"']?(?<currentDigest>[0-9a-f]{64}))?"],
       "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}"
     }
   ]

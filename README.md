@@ -15,11 +15,12 @@ A repository adds a rule only for something no other repository has, for example
 |---|---|
 | Release age | 3 days; none for the tools of the organization and for security fixes |
 | Merge | automatic for minor, patch, digest and lock file updates once every check passes; a major update waits for a person |
-| Groups | `actions`, `tools`, `images`, `go modules`, `npm dependencies`, `python dependencies`, `arcorbis tools` |
+| Groups | `actions`, `tools`, `images`, `go modules`, `npm dependencies`, `python dependencies`, `hashicorp`, `arcorbis tools` |
 | Commit and label | `chore(deps): …`, label `dependencies` |
 | Terraform | a person merges every update of a provider or a module, because a merge can apply it |
 | Claude plugins | `.claude/settings.json`, `CLAUDE.md`, `AGENTS.md` and `docs/*.md` follow the latest marketplace release of `arcorbis/claude-plugins` (`vX.Y.Z` tags; plugin tags `<plugin>-vX.Y.Z` are ignored) |
-| HashiCorp | a person merges every `hashicorp/**` update, 7 days after its release at the earliest |
+| HashiCorp | a person merges every `hashicorp/**` update, 7 days after its release at the earliest; one pull request holds them all, because the version of Terraform is written in several files |
+| Images of the organization | `ghcr.io/arcorbis/**` follows the rule of the other tools: no delay, automatic merge except for a major update. A repository whose merge deploys the image sets `"automerge": false` for it |
 
 The Renovate app needs access to this repository.
 
@@ -51,7 +52,17 @@ flowchart LR
 |---|---|---|
 | the pin of `arcorbis/claude-plugins`, or a link to one of its skills | `.claude/settings.json`; `CLAUDE.md`, `AGENTS.md`, `docs/*.md` | GitHub tags `vX.Y.Z` |
 | `uvx <tool>==X.Y.Z` | workflows, `action.yml`, `*.sh` | PyPI |
-| a version under `# renovate: datasource=<d> depName=<name> [versioning=<v>] [extractVersion=<re>]` | workflows, `action.yml`, `Containerfile`, `Dockerfile` | the named one |
+| a version under `# renovate: datasource=<d> depName=<name> [versioning=<v>] [extractVersion=<re>]` | workflows, `action.yml`, `*.sh`, `Containerfile`, `Dockerfile` | the named one |
+| `terraform-version: X.Y.Z`, the input of a shared action | workflows | GitHub releases |
+| `<name>_image: <image>:<tag>@sha256:<digest>` | `defaults/main.yml` of an Ansible role | the registry of the image |
+
+A version can come with the SHA-256 of a release file on the next line. The comment then names the datasource `github-release-attachments`, and the version is the exact tag of the release:
+
+```sh
+# renovate: datasource=github-release-attachments depName=actions/runner extractVersion=^(?<version>v.+)$
+runner_version='v2.339.1'
+runner_sha256='<64 hexadecimal digits>'
+```
 
 ## Repository layout
 
