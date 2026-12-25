@@ -23,13 +23,13 @@
     },
     {
       "description": "The tools of the organization are updated together, without delay: a person already approved their release.",
-      "matchPackageNames": ["arcorbis/actions", "arcorbis/claude-plugins", "ghcr.io/arcorbis/**"],
+      "matchPackageNames": ["arcorbis/actions", "arcorbis/system-tests", "arcorbis/claude-plugins", "ghcr.io/arcorbis/**"],
       "groupName": "arcorbis tools",
       "minimumReleaseAge": null
     },
     {
       "description": "Each shared action has its own tags: <action>-vX.Y.Z.",
-      "matchPackageNames": ["arcorbis/actions"],
+      "matchPackageNames": ["arcorbis/actions", "arcorbis/system-tests"],
       "versioning": "regex:^(?<compatibility>[a-z][a-z-]*)-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
     },
     {
