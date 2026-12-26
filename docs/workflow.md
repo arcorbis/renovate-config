@@ -31,7 +31,7 @@ Overrides of this repository. Every other value is the default of the `arcorbis-
 | Key | Value |
 |---|---|
 | First branch | `git fetch origin && git checkout -b <branch> origin/main && gh stack init --base main <branch>` |
-| Merge | an agent never merges; the owner merges to `main`, which every repository extending the preset reads at once |
+| Merge | the owner merges, or an agent with the owner's yes after every check ended. Every repository that extends the preset reads `main` at once |
 
 ## Release
 
