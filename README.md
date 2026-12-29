@@ -70,6 +70,4 @@ runner_sha256='<64 hexadecimal digits>'
 |---|---|
 | `default.json` | The preset |
 | `.github/workflows/ci.yml` | actionlint, zizmor and `renovate-config-validator --strict` |
-| `.github/workflows/add-to-project.yml` | Adds a new issue to the Shared tooling project |
-| `.github/workflows/move-to-review.yml` | Moves the issues a pull request closes to In review |
 | `docs/workflow.md` | Overrides of the shared workflow |
